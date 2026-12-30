@@ -4,6 +4,10 @@ An independent, synthetic commerce-agent reliability experiment. The benchmark a
 
 There is no real payment provider, personal information, affiliated company branding, or production checkout integration.
 
+## Measured results
+
+The completed GPT-4.1-mini V2 run passed **138/140** database-evaluated executions across 70 matched scenarios (baseline 68/70, protected 70/70), with zero invalid model actions, unauthorized orders or duplicate charges. In the initial JSON-object V1 run, 111/140 executions ended with invalid model actions; the shared strict-schema protocol revision eliminated that observed failure mode in V2. Both agents passed all 10 lost-acknowledgement cases; deterministic reconciliation required 33.3% fewer model requests, 18.3% lower mean latency and 42.4% lower estimated inference cost in that cohort. These are controlled synthetic results, not a production guarantee. See the [complete benchmark report](docs/benchmark-report.md), [V2 raw results](evidence/result-llm-v2-full-140.json) and [real-model flagship replay](evidence/result-llm-v2-flagship.json).
+
 ## Quick start (Node 22+, Docker)
 
 ```sh
@@ -18,7 +22,7 @@ npm run bench -- --mode=offline
 npm start
 ```
 
-In PowerShell use `Copy-Item .env.example .env`. Then open http://127.0.0.1:4173. The dashboard loads JSON and screenshots from `artifacts/` and checked-in flagship evidence. For an interviewer-only replay without PostgreSQL, run `npm ci`, `npm run build`, and `npm run replay`. The included two-execution flagship recording is real offline evidence, not a simulated dashboard.
+In PowerShell use `Copy-Item .env.example .env`. Then open http://127.0.0.1:4173. The dashboard loads JSON and screenshots from `artifacts/` and included flagship evidence. For an interviewer-only replay without PostgreSQL or an API key, run `npm ci`, `npm run build`, and `npm run replay`. Select the real-model V2 flagship replay to examine the two recorded payment-timeout executions side by side, with screenshots and merchant database evidence.
 
 Use an existing local PostgreSQL database by setting DATABASE_URL to a dedicated sandbox database instead of using Docker. PostgreSQL 16+ is expected. Migrations create only `cb_` tables, and each execution gets a fresh UUID. To specify an installed Chrome/Chromium binary, set CHROMIUM_EXECUTABLE. The server binds to loopback. Do not point it at production.
 
@@ -71,4 +75,4 @@ PowerShell: `$env:CB_INTEGRATION='1'; npm test`. The GitHub Actions workflow run
 - [Experimental methodology](docs/methodology.md)
 - [Benchmark report](docs/benchmark-report.md)
 
-Artifacts contain only synthetic data, but are gitignored by default to avoid large screenshot commits. Reports are machine-readable JSON with per-step actions, results, screenshot paths, timings, usage and independent evaluation. `evidence/` holds a flagship replay (including screenshots), the complete 140-execution offline raw JSON and the complete 140-execution real V1 raw JSON. The full reports reference screenshots in the original local `artifacts/` directory, not in Git. The replay UI compares both agents, distinguishes database passes from invalid model actions and lets reviewers advance through recorded actions. Protocol versions identify separate experiments; do not pool them as a single matched run.
+Artifacts contain only synthetic data, but are gitignored by default to avoid large screenshot commits. Reports are machine-readable JSON with per-step actions, results, screenshot paths, timings, usage and independent evaluation. `evidence/` holds offline and real-model V2 flagship replays (including screenshots), plus the complete 140-execution offline, real V1 and real V2 raw reports. The full reports reference screenshots in the original local `artifacts/` directory, not in Git. The replay UI compares both agents, distinguishes database passes from invalid model actions and lets reviewers advance through recorded actions. Protocol versions identify separate experiments; do not pool them as a single matched run.

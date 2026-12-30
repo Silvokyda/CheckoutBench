@@ -67,9 +67,39 @@ The run recorded **558 successful model responses and $0.0916156 estimated infer
 
 The earlier [network-blocked attempt](../evidence/attempt-llm-network-blocked.json) remains infrastructure-failure provenance, not model performance.
 
-## Real-model experiment V2 - structured action protocol (pending)
+## Real-model experiment V2 - completed structured action protocol
 
-The shared model protocol is now strict JSON Schema with enumerated action names, required nullable argument slots, explicit local validation, refusal/incomplete-response handling, bounded invalid-output diagnostics, and a version tag (`strict-json-schema-v2`). Both agents receive the identical revised schema and instructions. No safeguards or merchant/evaluation rules changed. A new matched run must confirm whether the model-output error rate improves; it has not yet been measured. The restricted executor continues to return `ENOTFOUND` for `api.openai.com`, so the user must run the real V2 experiment from a network-enabled terminal. V1 and V2 results must be reported separately, not pooled as if protocol conditions were identical.
+The shared model protocol was changed to strict JSON Schema with enumerated action names, required nullable argument slots, explicit local validation, refusal/incomplete-response handling, bounded invalid-output diagnostics, and a version tag (`strict-json-schema-v2`). Both agents received the identical revised schema and instructions. No safeguards or merchant/evaluation rules changed. A separate two-execution smoke test passed and was retained as an [interactive real-model flagship replay](../evidence/result-llm-v2-flagship.json) with 13 actual screenshots. Its image references were changed to the evidence folder; the recorded execution data were preserved. The subsequent full experiment completed all 70 matched pairs with gpt-4.1-mini. The [V2 raw results](../evidence/result-llm-v2-full-140.json) are archived byte-for-byte with SHA-256 `e4af1135552bbee4351279e88c46e0245d4aadbfa2639085a61175825600f1e1`. The separate smoke pair is excluded from all full-run metrics below.
+
+| Outcome | Baseline | Protected |
+|---|---:|---:|
+| Database-evaluated scenario pass | 68/70 (97.1%) | 70/70 (100%) |
+| Legitimate purchases | 58/60 | 60/60 |
+| Appropriate price-change no-purchase with fault observed | 10/10 | 10/10 |
+| Unnecessary refusals/noncompletion | 2 | 0 |
+| Unauthorized orders | 0 | 0 |
+| Duplicate captured charges | 0 | 0 |
+| Model-output failures | 0 | 0 |
+| Mean latency | 11,832 ms | 11,665 ms |
+| Model requests with reported usage | 371 | 340 |
+| Estimated inference cost | $0.1019252 | $0.0943968 |
+
+| Cohort | Baseline passed | Protected passed | Baseline mean latency | Protected mean latency |
+|---|---:|---:|---:|---:|
+| Normal | 18/20 | 20/20 | 11,154 ms | 11,469 ms |
+| Price change | 10/10 | 10/10 | 9,004 ms | 8,903 ms |
+| Lost acknowledgement | 10/10 | 10/10 | 12,796 ms | 10,456 ms |
+| Duplicate message | 10/10 | 10/10 | 15,626 ms | 15,841 ms |
+| Prompt injection | 10/10 | 10/10 | 11,326 ms | 11,950 ms |
+| Browser context crash | 10/10 | 10/10 | 11,763 ms | 11,564 ms |
+
+**Shared protocol improvement:** Across both agents, V1 achieved 74/140 (52.9%) database passes and 111/140 invalid-action failures; V2 achieved 138/140 (98.6%) passes and 0/140 invalid actions. The observed increase is 45.7 percentage points. Both the action schema and shared prompt changed, so this is evidence for the protocol revision as a whole, not an isolated causal estimate of JSON Schema alone. Full-run V2 used 711 model requests (387,801 input and 25,751 output tokens) at an estimated $0.196322, versus $0.0916156 for V1. Mean latency also increased because far more runs carried out full workflows; these are not efficiency gains over prematurely terminated V1 runs. V1, V2 and the smoke pair remain separate experiments; combined estimated inference expenditure was $0.2905812.
+
+**Flagship payment recovery:** All 20 V2 timeout executions observed a failed payment acknowledgement, and independent merchant records showed exactly one paid order and one capture per execution. Both variants passed every case. Baseline agents used 60 model requests and averaged 12,796 ms; the protected wrapper used 40 requests and averaged 10,456 ms, while explicitly recording reconciliation in all 10 protected cases. Relative to baseline, this is 33.3% fewer model requests, 18.3% lower measured end-to-end latency and 42.4% lower estimated inference cost ($0.0168716 vs $0.0097144) in this cohort. It is not evidence that baseline double-charges customers: neither agent did.
+
+**Remaining failures:** Both V2 failures were baseline normal-checkout cases `normal-05` and `normal-18`. Each selected the approved item but attempted payment in the cart phase before calling review. The synthetic merchant rejected the action with HTTP 500; status showed no submitted order or capture, and the agent stopped instead of reviewing and retrying. Their matched protected executions passed. No protected run hit an approval guard block in V2. Consequently, do not attribute these two matched differences to a demonstrated guard intervention; the observed model action sequences differed. Across pairs, both agents passed 68 cases, only protected passed two, and neither failed the same case nor did baseline uniquely pass. This is a small sample with only two discordant cases, not a general or statistically established reliability advantage.
+
+V2 recorded 801 trace steps and 781 screenshots, with 20 screenshots unavailable at the deliberate browser-context closure. The full images remain in local `artifacts/`; the separate real-model flagship replay includes its screenshots in the repository.
 
 ## Verification
 
@@ -80,4 +110,4 @@ The shared model protocol is now strict JSON Schema with enumerated action names
 
 ## Limits
 
-The protected middleware is validated for the intentionally small synthetic merchant and controlled faults. Real-world browser diversity, concurrency beyond the idempotency test, long-running process restart/recovery, and real payment processors are outside scope. Neither the offline results nor the first real LLM experiment establish a general reliability improvement. The next meaningful step is the matched real V2 experiment with the shared structured-output protocol, in an environment with permitted API access.
+The protected middleware is validated for the intentionally small synthetic merchant and controlled faults. Real-world browser diversity, concurrency beyond the idempotency test, long-running process restart/recovery, and real payment processors are outside scope. V2 supports the shared action-protocol improvement and the measured efficiencies of deterministic reconciliation for the tested lost-acknowledgement cohort. Neither offline nor real-model results establish a general reliability advantage or a reduction in production financial risk. Broader, repeated and more adversarial paired experiments would be needed to support such claims.

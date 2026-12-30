@@ -1,0 +1,41 @@
+name: CheckoutBench
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: checkoutbench
+          POSTGRES_PASSWORD: checkoutbench
+          POSTGRES_DB: checkoutbench
+        ports: ['5433:5432']
+        options: >-
+          --health-cmd "pg_isready -U checkoutbench -d checkoutbench"
+          --health-interval 2s --health-timeout 3s --health-retries 20
+    env:
+      DATABASE_URL: postgresql://checkoutbench:checkoutbench@localhost:5433/checkoutbench
+      CB_INTEGRATION: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npm test
+      - run: npm run build
+      - run: npm run bench -- --mode=offline --scenario=payment_timeout --limit=1 --assert
+      - run: npm run bench -- --mode=offline --assert
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: offline-benchmark-evidence
+          path: artifacts/
+          if-no-files-found: warn

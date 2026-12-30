@@ -1,0 +1,18 @@
+services:
+  postgres:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: checkoutbench
+      POSTGRES_PASSWORD: checkoutbench
+      POSTGRES_DB: checkoutbench
+    ports:
+      - "127.0.0.1:5433:5432"
+    volumes:
+      - checkoutbench-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U checkoutbench -d checkoutbench']
+      interval: 2s
+      timeout: 3s
+      retries: 20
+volumes:
+  checkoutbench-data:

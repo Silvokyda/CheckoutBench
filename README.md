@@ -4,6 +4,14 @@ An independent, synthetic commerce-agent reliability experiment. The benchmark a
 
 There is no real payment provider, personal information, affiliated company branding, or production checkout integration.
 
+## 75-second demonstration
+
+![Captioned CheckoutBench replay: lost payment acknowledgement, baseline recovery, deterministic reconciliation, database verification and measured V2 results](docs/demo/checkoutbench-demo.gif)
+
+[Full-resolution MP4](docs/demo/checkoutbench-demo.mp4) · [Recorded flagship evidence](evidence/result-llm-v2-flagship.json) · [Benchmark report](docs/benchmark-report.md)
+
+This silent, captioned reconstruction uses actual browser screenshots and recorded traces from the real-model V2 flagship smoke pair. Aggregate comparisons come from the separate full 140-execution V2 run; no real payments or new model calls were made to produce the demo. To regenerate it, install Chromium and FFmpeg, run `npm ci`, then `node scripts/render-demo.mjs` (or set `CHROMIUM_EXECUTABLE` to an installed Chrome binary).
+
 ## Measured results
 
 The completed GPT-4.1-mini V2 run passed **138/140** database-evaluated executions across 70 matched scenarios (baseline 68/70, protected 70/70), with zero invalid model actions, unauthorized orders or duplicate charges. In the initial JSON-object V1 run, 111/140 executions ended with invalid model actions; the shared strict-schema protocol revision eliminated that observed failure mode in V2. Both agents passed all 10 lost-acknowledgement cases; deterministic reconciliation required 33.3% fewer model requests, 18.3% lower mean latency and 42.4% lower estimated inference cost in that cohort. These are controlled synthetic results, not a production guarantee. See the [complete benchmark report](docs/benchmark-report.md), [V2 raw results](evidence/result-llm-v2-full-140.json) and [real-model flagship replay](evidence/result-llm-v2-flagship.json).
